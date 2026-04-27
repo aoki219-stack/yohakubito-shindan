@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>余白人診断｜あなたの静けさタイプを知る10の質問</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: rgba(255, 255, 255, 0.84);
+      --text: #2f3440;
+      --muted: #6b7280;
+      --line: #e7dfd2;
+      --accent: #8b6f5a;
+      --accent-soft: #efe5db;
+      --shadow: 0 12px 35px rgba(80, 63, 48, 0.10);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.7), transparent 35%),
+        linear-gradient(180deg, #f8f5f0 0%, #f1ece5 100%);
+      color: var(--text);
+      line-height: 1.8;
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fade 0.35s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 4vw, 30px);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 18px;
+      color: #4b5563;
+      margin-bottom: 20px;
+    }
+
+    .hero-box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(239,229,219,0.65));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 22px 0;
+    }
+
+    .btn, .choice-btn {
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 10px 22px rgba(139,111,90,0.22);
+    }
+
+    .btn:hover, .choice-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: #ebe4da;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a98872, #7c6253);
+      transition: width 0.25s ease;
+    }
+
+    .question {
+      font-size: clamp(21px, 3.4vw, 28px);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: #fff;
+      color: var(--text);
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      width: 100%;
+    }
+
+    .choice-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(139,111,90,0.25);
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .score-box {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .share-box {
+      white-space: pre-wrap;
+      background: #fff;
+      border: 1px dashed #c8b7a7;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    ul.tip-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    ul.tip-list li {
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 20px;
+        border-radius: 18px;
+      }
+
+      .btn, .choice-btn {
+        width: 100%;
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .progress-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="startScreen" class="screen active">
+      <div class="card">
+        <div class="eyebrow">Yohakubito Check</div>
+        <h1>余白人診断<br>あなたの静けさタイプを知る10の質問</h1>
+        <p class="lead">静かな時間を大切にすることは、弱さではなく、ひとつの感性かもしれません。</p>
+
+        <div class="hero-box">
+          <p>
+            人と会っていても、どこか満たされない。<br>
+            一人の時間は嫌いじゃない。<br>
+            でも、ときどき少し疲れすぎてしまう。
+          </p>
+          <p>
+            そんな感覚を持つ人には、心の中に「余白を必要とする傾向」があるのかもしれません。<br>
+            この診断では、10の質問からあなたの静けさとの相性や、今の整え方の傾向を見ていきます。
+          </p>
+          <p>
+            これは医療的な診断ではなく、今の自分の距離感や感受性を知るための小さなチェックです。
+          </p>
+        </div>
+
+        <button class="btn" id="startBtn">診断をはじめる</button>
+      </div>
+    </section>
+
+    <section id="questionScreen" class="screen">
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="questionCounter">Q1 / 10</span>
+            <span>今のあなたにどのくらい当てはまりますか？</span>
+          </div>
+          <div class="progress">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <h2 id="questionText" class="question"></h2>
+
+        <div id="choices" class="choices"></div>
+
+        <div class="btn-row">
+          <button class="btn secondary" id="backBtn">戻る</button>
+          <button class="btn" id="nextBtn">次へ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <div class="card">
+        <div class="result-badge">診断結果</div>
+        <h2 id="levelText"></h2>
+        <p class="lead">今のあなたは <strong id="typeName"></strong> の傾向があります。</p>
+
+        <div class="score-box">
+          <div class="panel">
+            <h3>今の状態</h3>
+            <p><strong id="scoreText"></strong></p>
+            <p id="levelDescription"></p>
+          </div>
+
+          <div class="panel">
+            <h3 id="typeHeading"></h3>
+            <p id="typeDescription"></p>
+          </div>
+
+          <div class="panel">
+            <h3>今日の小さな行動</h3>
+            <p id="actionText"></p>
+          </div>
+
+          <div class="panel">
+            <h3>こんなことを試してみる</h3>
+            <ul id="tipsList" class="tip-list"></ul>
+          </div>
+
+          <div class="panel">
+            <h3>ひとこと</h3>
+            <p id="closingText"></p>
+          </div>
+
+          <div class="panel">
+            <h3>シェア用テキスト</h3>
+            <div id="shareText" class="share-box"></div>
+            <div class="btn-row">
+              <button class="btn secondary" id="copyBtn">コピーする</button>
+              <button class="btn secondary" id="retryBtn">もう一度診断する</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="footer-note">
+          ※この診断は医療的な判定を行うものではありません。今の自分の傾向や心の距離感を見つめるためのセルフチェックとしてご利用ください。
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: '人と会ったあとでも、どこか気持ちが整いきらないことがある。',
+        types: ['depth']
+      },
+      {
+        text: '一人の時間がないと、心が落ち着きにくい。',
+        types: ['adjust', 'independent']
+      },
+      {
+        text: '自分の本音を出せる相手は、あまり多くないと感じる。',
+        types: ['depth']
+      },
+      {
+        text: '誰かと一緒にいても、心のどこかに距離を感じることがある。',
+        types: ['depth']
+      },
+      {
+        text: 'しんどさや疲れがあっても、あまり表に出さないほうだ。',
+        types: ['holding']
+      },
+      {
+        text: '連絡したい気持ちはあるのに、自分から動けないことがある。',
+        types: ['thinking']
+      },
+      {
+        text: '人に気を遣いすぎて、あとで静かな疲れが残ることが多い。',
+        types: ['holding']
+      },
+      {
+        text: '一人でいることは平気なのに、ときどき急に心がさびしくなる。',
+        types: ['adjust']
+      },
+      {
+        text: '人に頼るより、自分の中で整理しようとしやすい。',
+        types: ['independent']
+      },
+      {
+        text: '周囲の人間関係やSNSを見て、自分の気持ちが揺れることがある。',
+        types: ['thinking']
+      }
+    ];
+
+    const choices = [
+      { label: 'とても当てはまる', score: 3 },
+      { label: 'やや当てはまる', score: 2 },
+      { label: 'あまり当てはまらない', score: 1 },
+      { label: 'ほとんど当てはまらない', score: 0 }
+    ];
+
+    const typePriority = ['depth', 'holding', 'thinking', 'independent', 'adjust'];
+
+    const resultMap = {
+      adjust: {
+        shortName: '整え型',
+        fullName: '静けさを整えに変える余白人',
+        description: 'あなたは、静かな時間の中で自分を整えやすいタイプです。にぎやかさの中で無理に元気になるより、少し離れて呼吸を整えるほうが自然に回復しやすい傾向があります。\n\n一人の時間を必要とするのは、弱いからではありません。それだけ、心が細やかに周囲を受け取っているのかもしれません。\n\nただ、静けさが長く続きすぎると、整う時間が少しずつ閉じる時間に変わることもあります。あなたに必要なのは、にぎやかさではなく、静けさの中に細い接点を残しておくことです。',
+        action: '深い話をしなくても大丈夫です。まずは一人だけに、短い返事やひとことを返してみてください。',
+        tips: [
+          '朝に5分だけ外の空気を吸ってみる',
+          '誰か一人に「ありがとう」だけ送ってみる',
+          '一人時間の終わりをあらかじめ決めておく',
+          '静かな場所で温かい飲み物をゆっくり飲む'
+        ],
+        closing: '静けさは、弱さではなく感受性です。'
+      },
+      depth: {
+        shortName: '深さ型',
+        fullName: 'つながりの深さを求める余白人',
+        description: 'あなたは、人と関わることはできても、浅いやり取りだけでは満たされにくいタイプです。広くつながることより、少しでも深く通じる関係を大切にする傾向があります。\n\n人が周りにいるのに、どこか満たされない。そんな感覚があるとしたら、それはあなたの感受性が関係の質を大事にしているからかもしれません。\n\n無理に広げる必要はありません。あなたに必要なのは、多くの人ではなく、少しでも心の温度が合うつながりです。',
+        action: 'たくさんやり取りするより、ひとりだけでいいので、少し本音に近い言葉を使ってみてください。',
+        tips: [
+          '誰にでも話すのではなく、一人だけ相手を選ぶ',
+          '「元気？」より「少し疲れてるかも」と少し具体的に言ってみる',
+          'SNSを見る時間を10分だけ減らしてみる',
+          '会う人数より、会った後に落ち着ける相手を大事にする'
+        ],
+        closing: 'あなたを支えるのは、数より深さです。'
+      },
+      holding: {
+        shortName: '抱え込み型',
+        fullName: '抱え込みやすい余白人',
+        description: 'あなたは、しんどさや疲れをすぐには外に出さず、自分の中に静かにため込みやすいタイプです。表面上は大丈夫そうに見えても、内側では少しずつ余白が削られていることがあります。\n\n人に迷惑をかけたくない。ちゃんとしていたい。そんな思いが強いほど、心の疲れは見えにくい形で積もっていきます。\n\nあなたに必要なのは、もっと頑張ることではなく、少し早めに気づくことです。',
+        action: '「まだ大丈夫」と言い切る前に、「少し疲れているかもしれない」と言葉にしてみてください。',
+        tips: [
+          '今の疲れを10点満点でつけてみる',
+          '紙やスマホメモに、しんどいことを3つだけ書いてみる',
+          '一人で抱えていることを1つだけ言葉にしてみる',
+          '予定を1つ減らせないか見直してみる'
+        ],
+        closing: '気づくことは、甘えではなく守る力です。'
+      },
+      thinking: {
+        shortName: '思考型',
+        fullName: '考えすぎて余白を失いやすい余白人',
+        description: 'あなたは、頭の中で気持ちを整理しようとする力が強いタイプです。そのぶん、考えすぎることで心の余白が少しずつ埋まってしまいやすい傾向があります。\n\nなぜこうなったのか。どうすればよかったのか。そんなふうに思考を重ねることは悪いことではありません。ただ、心は考えることだけで整いきらない日もあります。\n\n少し体を動かす。景色を変える。風にあたる。それだけでも、詰まっていたものが少しゆるむことがあります。',
+        action: '答えを出そうとせず、5分だけ歩くか、外の空気を吸ってみてください。',
+        tips: [
+          '頭の中のことを箇条書きで3つだけ書いてみる',
+          '「考えるのは10分だけ」と区切ってみる',
+          'SNSを閉じて窓を開ける',
+          '答えを出す前に、少し歩くか背伸びをする'
+        ],
+        closing: '整理できない日があっても、それは弱さではありません。'
+      },
+      independent: {
+        shortName: '自立型',
+        fullName: 'ひとりで立ちやすい余白人',
+        description: 'あなたは、自分で考え、自分で進める力が強いタイプです。一人でいることにも比較的強く、静かな時間を自分なりに使える傾向があります。\n\nその一方で、誰かに頼ることや、弱さを見せることが後回しになりやすい面もあります。気づけば、必要な時まで一人で立ち続けていることもあるかもしれません。\n\n自立は強さです。でも、ずっと一人で立つことだけが正解ではありません。少しだけ人を入れることで、余白は守りやすくなることがあります。',
+        action: '相談でなくても大丈夫です。今日あったことを、ひとつだけ誰かに共有してみてください。',
+        tips: [
+          '相談ではなく「報告」を一つしてみる',
+          '今日あった小さなことを誰かに送ってみる',
+          '一人で決める前に、意見だけ聞いてみる',
+          '頼るほどではないことを、あえて一つ頼んでみる'
+        ],
+        closing: '自立と孤立は、似ていて少し違います。'
+      }
+    };
+
+    const levelMap = [
+      {
+        min: 0,
+        max: 9,
+        label: '静けさと無理なく付き合えている時期です',
+        sub: '余白は保てています',
+        description: '今のあなたは、静けさや一人の時間と比較的無理なく付き合えている状態です。今の整い方を大切にしてください。'
+      },
+      {
+        min: 10,
+        max: 19,
+        label: '少し疲れがたまりやすい時期かもしれません',
+        sub: '少し余白が減っています',
+        description: '今のあなたは、人との距離感や心の置き場に少し疲れが出やすい時期かもしれません。自分を責めるより、まずは傾向に気づくことが大切です。'
+      },
+      {
+        min: 20,
+        max: 30,
+        label: '心の余白が減りやすい時期かもしれません',
+        sub: '余白がかなり少なくなっています',
+        description: '今のあなたは、心の中に抱え込みや距離感の難しさが強く出ている可能性があります。無理に明るくするより、今の自分をそのまま理解することから始めてみてください。'
+      }
+    ];
+
+    const startScreen = document.getElementById('startScreen');
+    const questionScreen = document.getElementById('questionScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const startBtn = document.getElementById('startBtn');
+    const backBtn = document.getElementById('backBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const questionCounter = document.getElementById('questionCounter');
+    const questionText = document.getElementById('questionText');
+    const choicesWrap = document.getElementById('choices');
+    const progressBar = document.getElementById('progressBar');
+
+    const levelText = document.getElementById('levelText');
+    const typeName = document.getElementById('typeName');
+    const scoreText = document.getElementById('scoreText');
+    const levelDescription = document.getElementById('levelDescription');
+    const typeHeading = document.getElementById('typeHeading');
+    const typeDescription = document.getElementById('typeDescription');
+    const actionText = document.getElementById('actionText');
+    const closingText = document.getElementById('closingText');
+    const shareText = document.getElementById('shareText');
+    const tipsList = document.getElementById('tipsList');
+
+    let currentIndex = 0;
+    let answers = new Array(questions.length).fill(null);
+
+    function showScreen(screen) {
+      [startScreen, questionScreen, resultScreen].forEach(el => el.classList.remove('active'));
+      screen.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestion() {
+      const currentQuestion = questions[currentIndex];
+      questionCounter.textContent = `Q${currentIndex + 1} / ${questions.length}`;
+      questionText.textContent = currentQuestion.text;
+      progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      backBtn.disabled = currentIndex === 0;
+      backBtn.style.opacity = currentIndex === 0 ? '0.5' : '1';
+
+      choicesWrap.innerHTML = '';
+      choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.label;
+        if (answers[currentIndex] === index) {
+          btn.classList.add('selected');
+        }
+        btn.addEventListener('click', () => {
+          answers[currentIndex] = index;
+          renderQuestion();
+        });
+        choicesWrap.appendChild(btn);
+      });
+
+      nextBtn.textContent = currentIndex === questions.length - 1 ? '診断結果を見る' : '次へ';
+    }
+
+    function calculateResult() {
+      const totalScore = answers.reduce((sum, answerIndex) => {
+        return sum + choices[answerIndex].score;
+      }, 0);
+
+      const typeScores = {
+        adjust: 0,
+        depth: 0,
+        holding: 0,
+        thinking: 0,
+        independent: 0
+      };
+
+      questions.forEach((question, index) => {
+        const answerIndex = answers[index];
+        const score = choices[answerIndex].score;
+        question.types.forEach(type => {
+          typeScores[type] += score;
+        });
+      });
+
+      let selectedType = typePriority[0];
+      typePriority.forEach(type => {
+        if (typeScores[type] > typeScores[selectedType]) {
+          selectedType = type;
+        }
+      });
+
+      const level = levelMap.find(item => totalScore >= item.min && totalScore <= item.max);
+      const typeData = resultMap[selectedType];
+
+      levelText.textContent = level.label;
+      typeName.textContent = `「${typeData.shortName}」`;
+      scoreText.textContent = `${level.sub}（${totalScore} / 30 点）`;
+      levelDescription.textContent = level.description;
+      typeHeading.textContent = `${typeData.shortName}｜${typeData.fullName}`;
+      typeDescription.innerText = typeData.description;
+      actionText.textContent = typeData.action;
+      closingText.textContent = typeData.closing;
+
+      tipsList.innerHTML = '';
+      typeData.tips.forEach(tip => {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        tipsList.appendChild(li);
+      });
+
+      const share = `余白人診断をやってみたら「${typeData.shortName}」でした。\n${typeData.closing}\n少し当たっていて、ちょっと考えさせられた。`;
+      shareText.textContent = share;
+    }
+
+    startBtn.addEventListener('click', () => {
+      currentIndex = 0;
+      answers = new Array(questions.length).fill(null);
+      renderQuestion();
+      showScreen(questionScreen);
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (answers[currentIndex] === null) {
+        alert('回答を選んでください。');
+        return;
+      }
+
+      if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        calculateResult();
+        showScreen(resultScreen);
+      }
+    });
+
+    retryBtn.addEventListener('click', () => {
+      showScreen(startScreen);
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareText.textContent);
+        copyBtn.textContent = 'コピーしました';
+        setTimeout(() => {
+          copyBtn.textContent = 'コピーする';
+        }, 1600);
+      } catch (error) {
+        alert('コピーに失敗しました。手動でコピーしてください。');
+      }
+    });
+  </script>
+</body>
+</html>
